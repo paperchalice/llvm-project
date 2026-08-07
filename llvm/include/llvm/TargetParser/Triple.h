@@ -71,6 +71,7 @@ public:
     mips64el,    // MIPS64EL: mips64el, mips64r6el, mipsn32el, mipsn32r6el
     msp430,      // MSP430: msp430
     nanomips,    // nanoMIPS (little endian): nanomips
+    mmix,        // MMIX: A RISC computer for the new millennium
     ppc,         // PPC: powerpc
     ppcle,       // PPCLE: powerpc (little endian)
     ppc64,       // PPC64: powerpc64, ppu
