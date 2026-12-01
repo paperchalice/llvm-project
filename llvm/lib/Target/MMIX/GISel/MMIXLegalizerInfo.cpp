@@ -97,7 +97,9 @@ MMIXLegalizerInfo::MMIXLegalizerInfo() {
       .unsupported();
 
   getActionDefinitionsBuilder({G_LOAD, G_SEXTLOAD, G_ZEXTLOAD})
-      .legalForCartesianProduct({s64}, {p0});
+      .legalForCartesianProduct({s64}, {p0})
+      .widenScalarToNextMultipleOf(0, 64)
+      .clampScalar(0, s64, s64);
 
   getActionDefinitionsBuilder(G_FPEXTLOAD)
       .legalForCartesianProduct({f64}, {p0});

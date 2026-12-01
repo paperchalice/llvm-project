@@ -14,8 +14,8 @@
 
 using namespace llvm;
 
-MMIXMCAsmInfoELF::MMIXMCAsmInfoELF(const MCTargetOptions &Options)
-    : MCAsmInfoELF(Options) {
+MMIXMCAsmInfoELF::MMIXMCAsmInfoELF(const Triple &T,
+                                   const MCTargetOptions &Options)
+    : MCAsmInfoELF(T, Options) {
   CommentString = "%";
-  AllowAdditionalComments = false;
 }

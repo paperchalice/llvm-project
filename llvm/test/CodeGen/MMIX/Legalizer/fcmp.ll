@@ -15,11 +15,12 @@ define i1 @fcmp_ogt(double %a, double %b) {
   ; CHECK-NEXT: bb.3:
   ; CHECK-NEXT:   successors: %bb.2(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   [[3WAY_FCMP:%[0-9]+]]:_(s64) = G_3WAY_FCMP [[COPY]](s64), [[COPY1]]
+  ; CHECK-NEXT:   [[X3WAY_FCMP:%[0-9]+]]:_(s64) = G_3WAY_FCMP [[COPY]](s64), [[COPY1]]
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s64) = G_CONSTANT i64 0
   ; CHECK-NEXT:   [[C1:%[0-9]+]]:_(s64) = G_CONSTANT i64 1
   ; CHECK-NEXT:   [[C2:%[0-9]+]]:_(s64) = G_CONSTANT i64 2
-  ; CHECK-NEXT:   [[SELECT_IF:%[0-9]+]]:_(s64) = G_SELECT_IF [[C2]](s64), [[3WAY_FCMP]](s64), [[C1]], [[C]]
+  ; CHECK-NEXT:   [[SELECT_IF:%[0-9]+]]:_(s64) = G_SELECT_IF [[C2]](s64), [[X3WAY_FCMP]](s64), [[C1]], [[C]]
+  ; CHECK-NEXT:   G_BR %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2 (%ir-block.0):
   ; CHECK-NEXT:   [[PHI:%[0-9]+]]:_(s64) = G_PHI [[FCMP]](s64), %bb.1, [[SELECT_IF]](s64), %bb.3
@@ -43,11 +44,12 @@ define i1 @fcmp_ugt(double %a, double %b) {
   ; CHECK-NEXT: bb.3:
   ; CHECK-NEXT:   successors: %bb.2(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   [[3WAY_FCMP:%[0-9]+]]:_(s64) = G_3WAY_FCMP [[COPY]](s64), [[COPY1]]
+  ; CHECK-NEXT:   [[X3WAY_FCMP:%[0-9]+]]:_(s64) = G_3WAY_FCMP [[COPY]](s64), [[COPY1]]
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s64) = G_CONSTANT i64 0
   ; CHECK-NEXT:   [[C1:%[0-9]+]]:_(s64) = G_CONSTANT i64 1
   ; CHECK-NEXT:   [[C2:%[0-9]+]]:_(s64) = G_CONSTANT i64 2
-  ; CHECK-NEXT:   [[SELECT_IF:%[0-9]+]]:_(s64) = G_SELECT_IF [[C2]](s64), [[3WAY_FCMP]](s64), [[C1]], [[C]]
+  ; CHECK-NEXT:   [[SELECT_IF:%[0-9]+]]:_(s64) = G_SELECT_IF [[C2]](s64), [[X3WAY_FCMP]](s64), [[C1]], [[C]]
+  ; CHECK-NEXT:   G_BR %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2 (%ir-block.0):
   ; CHECK-NEXT:   [[PHI:%[0-9]+]]:_(s64) = G_PHI [[FCMP]](s64), %bb.1, [[SELECT_IF]](s64), %bb.3

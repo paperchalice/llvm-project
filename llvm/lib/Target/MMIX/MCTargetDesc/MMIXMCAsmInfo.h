@@ -24,7 +24,7 @@ class Target;
 class Triple;
 
 struct MMIXMCAsmInfoELF : public MCAsmInfoELF {
-  explicit MMIXMCAsmInfoELF(const MCTargetOptions &Options);
+  explicit MMIXMCAsmInfoELF(const Triple &T, const MCTargetOptions &Options);
 };
 
 } // namespace llvm

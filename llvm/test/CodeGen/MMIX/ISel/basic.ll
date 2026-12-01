@@ -5,9 +5,9 @@ define i64 @selectG_CONSTANT() {
   ; CHECK-LABEL: name: selectG_CONSTANT
   ; CHECK: bb.1 (%ir-block.0):
   ; CHECK-NEXT:   [[SETH:%[0-9]+]]:gpr = SETH 40503
-  ; CHECK-NEXT:   [[ORMH:%[0-9]+]]:gpr = ORMH killed [[SETH]], 31161
-  ; CHECK-NEXT:   [[ORML:%[0-9]+]]:gpr = ORML killed [[ORMH]], 32586
-  ; CHECK-NEXT:   [[ORL:%[0-9]+]]:gpr = ORL killed [[ORML]], 31765
+  ; CHECK-NEXT:   [[ORMH:%[0-9]+]]:gpr = ORMH [[SETH]], 31161
+  ; CHECK-NEXT:   [[ORML:%[0-9]+]]:gpr = ORML [[ORMH]], 32586
+  ; CHECK-NEXT:   [[ORL:%[0-9]+]]:gpr = ORL [[ORML]], 31765
   ; CHECK-NEXT:   $r0 = COPY [[ORL]]
   ; CHECK-NEXT:   POP 1, 0, implicit $r0
   ret i64 11400714819323198485
@@ -17,9 +17,9 @@ define double @selectG_FCONSTANT() {
   ; CHECK-LABEL: name: selectG_FCONSTANT
   ; CHECK: bb.1 (%ir-block.0):
   ; CHECK-NEXT:   [[SETH:%[0-9]+]]:gpr = SETH 16393
-  ; CHECK-NEXT:   [[ORMH:%[0-9]+]]:gpr = ORMH killed [[SETH]], 8699
-  ; CHECK-NEXT:   [[ORML:%[0-9]+]]:gpr = ORML killed [[ORMH]], 21572
-  ; CHECK-NEXT:   [[ORL:%[0-9]+]]:gpr = ORL killed [[ORML]], 11544
+  ; CHECK-NEXT:   [[ORMH:%[0-9]+]]:gpr = ORMH [[SETH]], 8699
+  ; CHECK-NEXT:   [[ORML:%[0-9]+]]:gpr = ORML [[ORMH]], 21572
+  ; CHECK-NEXT:   [[ORL:%[0-9]+]]:gpr = ORL [[ORML]], 11544
   ; CHECK-NEXT:   $r0 = COPY [[ORL]]
   ; CHECK-NEXT:   POP 1, 0, implicit $r0
   ret double f0x400921FB54442D18 ; return \pi
@@ -187,8 +187,8 @@ define i1 @cmp_eq(i64 %a, i64 %b) {
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:gpr = COPY $r0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:gpr = COPY $r1
-  ; CHECK-NEXT:   [[CMP:%[0-9]+]]:gpr = CMP [[COPY]], [[COPY1]]
-  ; CHECK-NEXT:   [[ZSZI:%[0-9]+]]:gpr = ZSZI [[CMP]], 1
+  ; CHECK-NEXT:   [[CMPU:%[0-9]+]]:gpr = CMPU [[COPY]], [[COPY1]]
+  ; CHECK-NEXT:   [[ZSZI:%[0-9]+]]:gpr = ZSZI [[CMPU]], 1
   ; CHECK-NEXT:   $r0 = COPY [[ZSZI]]
   ; CHECK-NEXT:   POP 1, 0, implicit $r0
   %cmp = icmp eq i64 %a, %b
@@ -202,8 +202,8 @@ define i1 @cmp_ne(i64 %a, i64 %b) {
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:gpr = COPY $r0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:gpr = COPY $r1
-  ; CHECK-NEXT:   [[CMP:%[0-9]+]]:gpr = CMP [[COPY]], [[COPY1]]
-  ; CHECK-NEXT:   [[ZSNZI:%[0-9]+]]:gpr = ZSNZI [[CMP]], 1
+  ; CHECK-NEXT:   [[CMPU:%[0-9]+]]:gpr = CMPU [[COPY]], [[COPY1]]
+  ; CHECK-NEXT:   [[ZSNZI:%[0-9]+]]:gpr = ZSNZI [[CMPU]], 1
   ; CHECK-NEXT:   $r0 = COPY [[ZSNZI]]
   ; CHECK-NEXT:   POP 1, 0, implicit $r0
   %cmp = icmp ne i64 %a, %b

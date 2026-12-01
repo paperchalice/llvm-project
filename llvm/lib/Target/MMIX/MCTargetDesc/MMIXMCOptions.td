@@ -8,7 +8,7 @@
 
 include "llvm/Option/LibraryOptions.td"
 
-def MMIXMCOptions : OptionsStruct<prefix = "mmix-", perContext = false>;
+def MMIXMCOptions : OptionsStruct<prefix = "mmix-">;
 
-defm : BoolField<"print-mmixal", "false",
+defm : BoolField<"mmix-print-mmixal", "false",
   "Print mmixal">;

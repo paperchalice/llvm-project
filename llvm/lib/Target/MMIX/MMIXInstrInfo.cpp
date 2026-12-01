@@ -26,7 +26,7 @@ MMIXInstrInfo::MMIXInstrInfo(const MMIXSubtarget &STI)
                        /*CFDestroyOpcode=*/MMIX::ADJCALLSTACKUP,
                        /*CatchRetOpcode=*/~0u,
                        /*ReturnOpcode=*/MMIX::POP),
-      STI(STI), RI() {}
+      STI(STI), RI(STI) {}
 
 void MMIXInstrInfo::storeRegToStackSlot(
     MachineBasicBlock &MBB, MachineBasicBlock::iterator MI, Register SrcReg,

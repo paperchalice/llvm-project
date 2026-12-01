@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 4.2)
+
 add_llvm_component_group(MMIX)
 
 block()

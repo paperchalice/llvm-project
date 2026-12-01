@@ -37,12 +37,16 @@ class LLVM_LIBRARY_VISIBILITY MMIXSubtarget : public MMIXGenSubtargetInfo {
   bool ATTRIBUTE = DEFAULT;
 #include "MMIXGenSubtargetInfo.inc"
 
+  const MMIXOptions &CLOpts;
+
 public:
   MMIXSubtarget(const Triple &TT, StringRef CPU, StringRef TuneCPU,
                 StringRef FS, const MMIXTargetMachine &TM);
 
 public:
   MMIXSubtarget &initSubtargetDependencies(StringRef CPU, StringRef FS);
+
+  const MMIXOptions &getCLOpts() const { return CLOpts; }
 
 public:
   const MMIXInstrInfo *getInstrInfo() const override { return &InstrInfo; }

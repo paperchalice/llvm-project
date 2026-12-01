@@ -37,6 +37,8 @@ MMIXTargetMachine::MMIXTargetMachine(const Target &T, const Triple &TT,
     : CodeGenTargetMachineImpl(T, TT, CPU, FS, Options,
                                RM.value_or(Reloc::Model::Static),
                                getEffectiveCodeModel(CM, CodeModel::Small), OL),
+      CLOpts(cl::LibraryOptionsContext::get<MMIXOptions>(
+          Options.MCOptions.LibraryOptions)),
       TLOF(std::make_unique<TargetLoweringObjectFileELF>()) {
   initAsmInfo();
   setGlobalISel(true);

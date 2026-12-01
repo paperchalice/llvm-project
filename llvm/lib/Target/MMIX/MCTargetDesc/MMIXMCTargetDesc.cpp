@@ -46,7 +46,7 @@ using namespace llvm;
 static MCAsmInfo *createMMIXMCAsmInfo(const MCRegisterInfo &MRI,
                                       const Triple &TheTriple,
                                       const MCTargetOptions &Options) {
-  MCAsmInfo *MAI = new MMIXMCAsmInfoELF(Options);
+  MCAsmInfo *MAI = new MMIXMCAsmInfoELF(TheTriple, Options);
   return MAI;
 }
 
@@ -75,7 +75,8 @@ static MCInstPrinter *createMMIXMCInstPrinter(const Triple &T,
                                               const MCInstrInfo &MII,
                                               const MCRegisterInfo &MRI) {
   auto *InstPrinter = new MMIXInstPrinter(MAI, MII, MRI);
-  InstPrinter->PrintMMIXAL = MMIXMCOptions::Global.print_mmixal;
+  InstPrinter->PrintMMIXAL =
+      MMIX_MC::getCLOpts(MAI.getTargetOptions()).print_mmixal;
   return InstPrinter;
 }
 
@@ -110,7 +111,7 @@ MCStreamer *createMMIXAsmStreamer(MCContext &Ctx,
                                   std::unique_ptr<MCInstPrinter> IP,
                                   std::unique_ptr<MCCodeEmitter> CE,
                                   std::unique_ptr<MCAsmBackend> MAB) {
-  if (MMIXMCOptions::Global.print_mmixal)
+  if (MMIX_MC::getCLOpts(Ctx.getTargetOptions()).print_mmixal)
     return new MMIXALStreamer(Ctx, std::move(OS), std::move(IP), std::move(CE),
                               std::move(MAB));
   return createAsmStreamer(Ctx, std::move(OS), std::move(IP), std::move(CE),

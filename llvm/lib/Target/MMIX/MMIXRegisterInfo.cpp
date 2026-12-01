@@ -22,11 +22,11 @@
 
 using namespace llvm;
 
-MMIXRegisterInfo::MMIXRegisterInfo()
+MMIXRegisterInfo::MMIXRegisterInfo(const MMIXSubtarget &STI)
     : MMIXGenRegisterInfo(MMIX::r0),
-      LocalThreshold(MMIXOptions::Global.local_threshold),
-      ReturnThreshold(MMIXOptions::Global.return_threshold),
-      ParamThreshold(MMIXOptions::Global.param_threshold) {}
+      LocalThreshold(STI.getCLOpts().local_threshold),
+      ReturnThreshold(STI.getCLOpts().return_threshold),
+      ParamThreshold(STI.getCLOpts().param_threshold) {}
 
 const MCPhysReg *
 MMIXRegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
@@ -36,6 +36,7 @@ MMIXRegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
 
 BitVector MMIXRegisterInfo::getReservedRegs(const MachineFunction &MF) const {
   BitVector Reserved(getNumRegs());
+  Reserved.set(MMIX::r254);
   return Reserved;
 }
 

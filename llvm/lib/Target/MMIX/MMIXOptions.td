@@ -8,11 +8,11 @@
 
 include "llvm/Option/LibraryOptions.td"
 
-def MMIXOptions : OptionsStruct<prefix = "mmix-", perContext = false>;
+def MMIXOptions : OptionsStruct<prefix = "mmix-">;
 
-defm : ValueField<"local-threshold", "unsigned", "32",
+defm : ValueField<"mmix-local-threshold", "unsigned", "32",
   "Initial value of rL local threshold register">;
-defm : ValueField<"return-threshold", "unsigned", "2",
+defm : ValueField<"mmix-return-threshold", "unsigned", "2",
   "Number of registers to store return value">;
-defm : ValueField<"param-threshold", "unsigned", "16",
+defm : ValueField<"mmix-param-threshold", "unsigned", "16",
   "Number of registers to store function parameters">;

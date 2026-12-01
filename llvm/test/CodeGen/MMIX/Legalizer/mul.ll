@@ -17,14 +17,21 @@ define i130 @mul130(i130 %a, i130 %b) {
   ; CHECK-NEXT:   [[MUL1:%[0-9]+]]:_(s64) = G_MUL [[COPY]], [[COPY4]]
   ; CHECK-NEXT:   [[MUL2:%[0-9]+]]:_(s64) = G_MUL [[COPY1]], [[COPY3]]
   ; CHECK-NEXT:   [[ADD:%[0-9]+]]:_(s64) = G_ADD [[UMULH]], [[MUL1]]
-  ; CHECK-NEXT:   [[ICMP:%[0-9]+]]:_(s64) = G_ICMP intpred(ult), [[ADD]](s64), [[MUL1]]
+  ; CHECK-NEXT:   [[UCMP:%[0-9]+]]:_(s64) = G_UCMP [[ADD]](s64), [[MUL1]]
+  ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s64) = G_CONSTANT i64 0
+  ; CHECK-NEXT:   [[C1:%[0-9]+]]:_(s64) = G_CONSTANT i64 1
+  ; CHECK-NEXT:   [[C2:%[0-9]+]]:_(s64) = G_CONSTANT i64 0
+  ; CHECK-NEXT:   [[SELECT_IF:%[0-9]+]]:_(s64) = G_SELECT_IF [[C2]](s64), [[UCMP]](s64), [[C1]], [[C]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:_(s64) = COPY [[ADD]](s64)
-  ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s64) = G_CONSTANT i64 1
-  ; CHECK-NEXT:   [[AND:%[0-9]+]]:_(s64) = G_AND [[ICMP]], [[C]]
+  ; CHECK-NEXT:   [[C3:%[0-9]+]]:_(s64) = G_CONSTANT i64 1
+  ; CHECK-NEXT:   [[AND:%[0-9]+]]:_(s64) = G_AND [[SELECT_IF]], [[C3]]
   ; CHECK-NEXT:   [[ADD1:%[0-9]+]]:_(s64) = G_ADD [[COPY6]], [[MUL2]]
-  ; CHECK-NEXT:   [[ICMP1:%[0-9]+]]:_(s64) = G_ICMP intpred(ult), [[ADD1]](s64), [[MUL2]]
+  ; CHECK-NEXT:   [[UCMP1:%[0-9]+]]:_(s64) = G_UCMP [[ADD1]](s64), [[MUL2]]
+  ; CHECK-NEXT:   [[C4:%[0-9]+]]:_(s64) = G_CONSTANT i64 0
+  ; CHECK-NEXT:   [[C5:%[0-9]+]]:_(s64) = G_CONSTANT i64 0
+  ; CHECK-NEXT:   [[SELECT_IF1:%[0-9]+]]:_(s64) = G_SELECT_IF [[C5]](s64), [[UCMP1]](s64), [[C3]], [[C4]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:_(s64) = COPY [[ADD1]](s64)
-  ; CHECK-NEXT:   [[AND1:%[0-9]+]]:_(s64) = G_AND [[ICMP1]], [[C]]
+  ; CHECK-NEXT:   [[AND1:%[0-9]+]]:_(s64) = G_AND [[SELECT_IF1]], [[C3]]
   ; CHECK-NEXT:   [[ADD2:%[0-9]+]]:_(s64) = G_ADD [[AND]], [[AND1]]
   ; CHECK-NEXT:   [[UMULH1:%[0-9]+]]:_(s64) = G_UMULH [[COPY1]], [[COPY3]]
   ; CHECK-NEXT:   [[UMULH2:%[0-9]+]]:_(s64) = G_UMULH [[COPY]], [[COPY4]]
@@ -37,8 +44,8 @@ define i130 @mul130(i130 %a, i130 %b) {
   ; CHECK-NEXT:   [[ADD6:%[0-9]+]]:_(s64) = G_ADD [[ADD5]], [[MUL5]]
   ; CHECK-NEXT:   [[ADD7:%[0-9]+]]:_(s64) = G_ADD [[ADD6]], [[ADD2]]
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:_(p0) = COPY $r254
-  ; CHECK-NEXT:   [[C1:%[0-9]+]]:_(s64) = G_CONSTANT i64 0
-  ; CHECK-NEXT:   [[PTR_ADD:%[0-9]+]]:_(p0) = G_PTR_ADD [[COPY8]], [[C1]](s64)
+  ; CHECK-NEXT:   [[C6:%[0-9]+]]:_(s64) = G_CONSTANT i64 0
+  ; CHECK-NEXT:   [[PTR_ADD:%[0-9]+]]:_(p0) = G_PTR_ADD [[COPY8]], [[C6]](s64)
   ; CHECK-NEXT:   G_STORE [[MUL]](s64), [[PTR_ADD]](p0) :: (store (s64) into stack, align 1)
   ; CHECK-NEXT:   $r0 = COPY [[COPY7]](s64)
   ; CHECK-NEXT:   $r1 = COPY [[ADD7]](s64)

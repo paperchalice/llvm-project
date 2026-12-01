@@ -157,6 +157,7 @@ bool MMIXAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
     return Error(IDLoc, "MMIXAsmParser::matchAndEmitInstruction match failed!");
   case Match_Success:
     Inst.setLoc(IDLoc);
+    Opcode = Inst.getOpcode();
     Out.emitInstruction(Inst, getSTI());
     return false;
   case Match_InvalidOperand: {
@@ -175,7 +176,6 @@ bool MMIXAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
     return Error(IDLoc, "unrecognized instruction mnemonic" + Suggestion);
   }
   }
-  return false;
 }
 
 bool MMIXAsmParser::parseRegister(MCRegister &RegNo, SMLoc &StartLoc,
@@ -253,10 +253,6 @@ bool MMIXAsmParser::parseInstruction(ParseInstructionInfo &Info, StringRef Name,
     if (const auto *E = dyn_cast<MCConstantExpr>(Expr)) {
       Operands.push_back(
           MMIXOperand::createImm(E->getValue(), StartLoc, EndLoc));
-    } else if (const auto *E = dyn_cast<MMIXMCExpr>(Expr);
-               E && E->isRegExpr()) {
-      Operands.push_back(
-          MMIXOperand::createReg(E->getMCReg(), StartLoc, EndLoc));
     } else {
       Operands.push_back(MMIXOperand::createRelAddr(Expr, StartLoc, EndLoc));
     }

@@ -25,6 +25,8 @@ namespace llvm {
 
 class LLVM_LIBRARY_VISIBILITY MMIXTargetMachine
     : public CodeGenTargetMachineImpl {
+  const MMIXOptions &CLOpts;
+
 public:
   MMIXTargetMachine(const Target &T, const Triple &TT, StringRef CPU,
                     StringRef FS, const TargetOptions &Options,
@@ -44,6 +46,8 @@ public:
                              CodeGenFileType FileType,
                              const CGPassBuilderOption &Opt, MCContext &Ctx,
                              PassInstrumentationCallbacks *PIC) override;
+
+  const MMIXOptions &getCLOpts() const { return CLOpts; }
 
 private:
   std::unique_ptr<TargetLoweringObjectFile> TLOF;

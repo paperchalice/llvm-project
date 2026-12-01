@@ -20,9 +20,11 @@
 
 namespace llvm {
 
+class MMIXSubtarget;
+
 class MMIXRegisterInfo final : public MMIXGenRegisterInfo {
 public:
-  MMIXRegisterInfo();
+  MMIXRegisterInfo(const MMIXSubtarget &STI);
 
 public:
   const MCPhysReg *getCalleeSavedRegs(const MachineFunction *MF) const override;

@@ -93,10 +93,7 @@ static bool selectG_CONSTANT(MachineInstr &I) {
     if (Imm == 0)
       continue;
     Register TmpReg = createVGPR(MRI);
-    MIB.buildInstr(OrOps[I])
-        .addDef(TmpReg)
-        .addUse(ResultReg, RegState::Kill)
-        .addImm(Imm);
+    MIB.buildInstr(OrOps[I]).addDef(TmpReg).addUse(ResultReg).addImm(Imm);
     ResultReg = TmpReg;
   }
   MRI.replaceRegWith(I.getOperand(0).getReg(), ResultReg);
