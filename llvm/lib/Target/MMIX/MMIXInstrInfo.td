@@ -313,6 +313,7 @@ def : InstAlias<"LDHT\t$X,$Y,$Z", (LDHTI GPR:$X, GPR:$Y, u8imm:$Z)>;
 def : InstAlias<"LDA\t$X,$Y",    (ADDUI GPR:$X, GPR:$Y, 0)>;
 def : InstAlias<"LDA\t$X,$Y,$Z", (ADDU GPR:$X, GPR:$Y, GPR:$Z)>;
 def : InstAlias<"LDA\t$X,$Y,$Z", (ADDUI GPR:$X, GPR:$Y, u8imm:$Z)>;
+def : InstAlias<"LDA\t$X,$YZ", (ADDUI GPR:$X, rBase, u8imm:$YZ), 0>;
 
 def CSWAP : Inst_X_Y_Z<0x94, (outs GPR:$X), (ins GPR:$Y, GPR:$Z)>;
 def CSWAPI : Inst_X_Y_Z<0x95, (outs GPR:$X), (ins GPR:$Y, u8imm:$Z)>;

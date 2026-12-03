@@ -36,7 +36,9 @@ MMIXRegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
 
 BitVector MMIXRegisterInfo::getReservedRegs(const MachineFunction &MF) const {
   BitVector Reserved(getNumRegs());
+  Reserved.set(MMIX::r255);
   Reserved.set(MMIX::r254);
+  Reserved.set(MMIX::rBase);
   return Reserved;
 }
 

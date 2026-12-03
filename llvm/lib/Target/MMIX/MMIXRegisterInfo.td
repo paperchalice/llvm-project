@@ -32,6 +32,9 @@ class MMIXSR<bits<16> enc, string n = NAME> : MMIXReg<enc, n> {
 foreach i = {0...255} in {
   def r#i : MMIXGPR<i>;
 }
+def rBase : MMIXReg<0, "$<GREG>"> {
+  let isArtificial = true;
+}
 
 def rB  : MMIXSR<0>;    // bootstrap register (trip)
 def rD  : MMIXSR<1>;    // dividend register
@@ -67,7 +70,7 @@ def rYY : MMIXSR<30>;   // Y operand (trap)
 def rZZ : MMIXSR<31>;   // Z operand (trap)
 
 def GPR : RegisterClass<"MMIX", [v8i8, v4i16, v2i32, i64, f64, iPTR], 64,
-                        (add(sequence "r%u", 0, 255))>;
+                        (add(sequence "r%u", 0, 255), rBase)>;
 def SPR : RegisterClass<"MMIX", [i64, iPTR], 64,
                        (add(sequence "r%c", 0x41, 0x5a),
                         rBB, rTT, rWW, rXX, rYY, rZZ)> {

@@ -186,12 +186,29 @@ bool MMIXAsmParser::parseRegister(MCRegister &RegNo, SMLoc &StartLoc,
 
 ParseStatus MMIXAsmParser::tryParseRegister(MCRegister &RegNo, SMLoc &StartLoc,
                                             SMLoc &EndLoc) {
+  // special register
+  if (getTok().is(AsmToken::Identifier)) {
+    StartLoc = getTok().getLoc();
+    EndLoc = getTok().getEndLoc();
+    RegNo = MatchRegisterName(getTok().getIdentifier());
+    if (RegNo == MMIX::NoRegister)
+      return ParseStatus::NoMatch;
+    Lex(); // eat register token
+    return ParseStatus::Success;
+  }
 
+  // general purpose register
+  // For llvm mc style asm, let $ + digits
+  // be a single token, so $ is not like mmixal
+  // in which is a unary operator.
   if (getTok().isNot(AsmToken::Dollar))
     return ParseStatus::NoMatch;
   StartLoc = getTok().getLoc();
   Lex(); // eat $
   SmallString<4> RegString("$");
+  EndLoc = getTok().getEndLoc();
+  if (getTok().isNot(AsmToken::Integer) || getTok().getString().size() > 3)
+    return ParseStatus::NoMatch;
   RegString.append(getTok().getString());
   RegNo = MatchRegisterName(RegString);
   if (RegNo == MMIX::NoRegister)
