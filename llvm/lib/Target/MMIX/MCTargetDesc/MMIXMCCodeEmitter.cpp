@@ -41,17 +41,23 @@ MMIXMCCodeEmitter::getMachineOpValue(const MCInst &MI, const MCOperand &MO,
                                      SmallVectorImpl<MCFixup> &Fixups,
                                      const MCSubtargetInfo &STI) const {
   if (MO.isExpr()) {
-    int FixupKind = MI.getOpcode() == MMIX::JMP
-                        ? static_cast<int>(MMIX::fixup_MMIX_jmp)
-                        : MCFixup::getDataKindForSize(2);
-    Fixups.push_back(MCFixup::create(/*Offset=*/0, MO.getExpr(), FixupKind,
-                                     /*PCRel=*/true));
+    int FixupKind = MCFixup::getDataKindForSize(2);
+    bool PCRel = true;
+    if (MI.getOpcode() == MMIX::JMP) {
+      FixupKind = MMIX::fixup_MMIX_jmp;
+    } else if (MI.getFlags() & MMIX::IF_UseBaseAddr) {
+      FixupKind = MMIX::fixup_MMIX_base_addr;
+      PCRel = false;
+    }
+    Fixups.push_back(
+        MCFixup::create(/*Offset=*/0, MO.getExpr(), FixupKind, PCRel));
     return 0;
   }
   if (MO.isImm())
     return MO.getImm();
-  if (MO.isReg())
+  if (MO.isReg()) {
     return Ctx.getRegisterInfo()->getEncodingValue(MO.getReg());
+  }
 
   llvm_unreachable("Unhandled expression!");
 }

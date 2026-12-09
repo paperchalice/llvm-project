@@ -19,6 +19,7 @@ namespace llvm::MMIX {
 
 enum Fixups {
   fixup_MMIX_jmp = FirstTargetFixupKind,
+  fixup_MMIX_base_addr,
 
   // Marker
   LastTargetFixupKind,

@@ -15,6 +15,7 @@
 #include "MMIXMCTargetDesc.h"
 
 #include "llvm/Support/Endian.h"
+#include "llvm/MC/MCContext.h"
 
 #include <array>
 #include <cmath>
@@ -33,8 +34,8 @@ MMIXAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
 
   // Name                           Offset (bits) Size (bits)     Flags
   const static std::array<MCFixupKindInfo, MMIX::NumTargetFixupKinds> Infos = {
-      {"fixup_MMIX_jmp", 0, 32, 0},
-  };
+      MCFixupKindInfo{"fixup_MMIX_jmp", 0, 32, 0},
+      MCFixupKindInfo{"fixup_MMIX_base_address", 0, 32, 0}};
   assert(unsigned(Kind - FirstTargetFixupKind) < MMIX::NumTargetFixupKinds &&
          "Invalid kind!");
   return Infos[Kind - FirstTargetFixupKind];
@@ -43,17 +44,24 @@ MMIXAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
 void MMIXAsmBackend::applyFixup(const MCFragment &, const MCFixup &Fixup,
                                 const MCValue &Target, uint8_t *Data,
                                 uint64_t UValue, bool IsResolved) {
-  std::int64_t Value = UValue;
-  Value /= 4;
-  bool IsJmp = Fixup.getKind() == MMIX::fixup_MMIX_jmp;
-  Data[0] |= Value < 0;
-  Value = std::abs(Value);
+  switch (Fixup.getKind()) {
+    case MMIX::fixup_MMIX_base_addr: {
+      // TODO: query global registers from symbol table
+    }
+  default: {
+    std::int64_t Value = UValue;
+    Value /= 4;
+    bool IsJmp = Fixup.getKind() == MMIX::fixup_MMIX_jmp;
+    Data[0] |= Value < 0;
+    Value = std::abs(Value);
 
-  if (IsJmp) {
-    Value |= Data[0] << 24;
-    support::endian::write<uint32_t>(Data, Value, endianness::big);
-  } else {
-    support::endian::write<uint16_t>(Data + 2, Value, endianness::big);
+    if (IsJmp) {
+      Value |= Data[0] << 24;
+      support::endian::write<uint32_t>(Data, Value, endianness::big);
+    } else {
+      support::endian::write<uint16_t>(Data + 2, Value, endianness::big);
+    }
+  }
   }
 }
 

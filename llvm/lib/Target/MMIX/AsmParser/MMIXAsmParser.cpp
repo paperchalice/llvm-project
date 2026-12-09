@@ -158,6 +158,13 @@ bool MMIXAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
   case Match_Success:
     Inst.setLoc(IDLoc);
     Opcode = Inst.getOpcode();
+    if (llvm::any_of(Inst.getOperands(), [](const MCOperand &Op) {
+          return Op.isReg() && Op.getReg() == MMIX::rBase;
+        })) {
+      unsigned Flags = Inst.getFlags();
+      Flags |= MMIX::IF_UseBaseAddr;
+      Inst.setFlags(Flags);
+    }
     Out.emitInstruction(Inst, getSTI());
     return false;
   case Match_InvalidOperand: {
