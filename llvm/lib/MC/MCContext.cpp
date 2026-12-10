@@ -112,6 +112,9 @@ MCContext::MCContext(const Triple &TheTriple, const MCAsmInfo &mai,
   case Triple::SPIRV:
     Env = IsSPIRV;
     break;
+  case Triple::MMO:
+    Env = IsMMO;
+    break;
   case Triple::UnknownObjectFormat:
     report_fatal_error("Cannot initialize MC for unknown object file format.");
     break;
@@ -302,6 +305,7 @@ MCSymbol *MCContext::createSymbolImpl(const MCSymbolTableEntry *Name,
   case MCContext::IsXCOFF:
     return createXCOFFSymbolImpl(Name, IsTemporary);
   case MCContext::IsDXContainer:
+  case MCContext::IsMMO:
     break;
   case MCContext::IsSPIRV:
     return new (Name, *this) MCSymbol(Name, IsTemporary);

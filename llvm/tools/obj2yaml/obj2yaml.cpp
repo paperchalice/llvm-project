@@ -57,6 +57,9 @@ static Error dumpObject(const ObjectFile &Obj, raw_ostream &OS) {
   if (Obj.isWasm())
     return errorCodeToError(wasm2yaml(OS, cast<WasmObjectFile>(Obj)));
 
+  if (Obj.isMMO())
+    return mmo2yaml(OS, cast<MMOObjectFile>(Obj));
+
   llvm_unreachable("unexpected object file format");
 }
 

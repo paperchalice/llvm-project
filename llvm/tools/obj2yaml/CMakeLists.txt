@@ -23,6 +23,7 @@ add_llvm_utility(obj2yaml
   goff2yaml.cpp
   macho2yaml.cpp
   minidump2yaml.cpp
+  mmo2yaml.cpp
   offload2yaml.cpp
   xcoff2yaml.cpp
   wasm2yaml.cpp

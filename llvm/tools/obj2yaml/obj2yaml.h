@@ -14,6 +14,7 @@
 
 #include "llvm/Object/COFF.h"
 #include "llvm/Object/GOFFObjectFile.h"
+#include "llvm/Object/MMO.h"
 #include "llvm/Object/Minidump.h"
 #include "llvm/Object/Wasm.h"
 #include "llvm/Object/XCOFFObjectFile.h"
@@ -36,6 +37,8 @@ llvm::Error xcoff2yaml(llvm::raw_ostream &Out,
                        const llvm::object::XCOFFObjectFile &Obj);
 std::error_code wasm2yaml(llvm::raw_ostream &Out,
                           const llvm::object::WasmObjectFile &Obj);
+llvm::Error mmo2yaml(llvm::raw_ostream &Out,
+                     const llvm::object::MMOObjectFile &Source);
 llvm::Error archive2yaml(llvm::raw_ostream &Out, llvm::MemoryBufferRef Source);
 llvm::Error offload2yaml(llvm::raw_ostream &Out, llvm::MemoryBufferRef Source);
 llvm::Error dxcontainer2yaml(llvm::raw_ostream &Out,

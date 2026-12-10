@@ -73,6 +73,7 @@ protected:
     ID_GOFF,
     ID_Wasm,
     ID_DXContainer,
+    ID_MMO,
 
     ID_EndObjects
   };
@@ -157,12 +158,14 @@ public:
   bool isLittleEndian() const {
     return !(TypeID == ID_ELF32B || TypeID == ID_ELF64B ||
              TypeID == ID_MachO32B || TypeID == ID_MachO64B ||
-             TypeID == ID_XCOFF32 || TypeID == ID_XCOFF64);
+             TypeID == ID_XCOFF32 || TypeID == ID_XCOFF64 || TypeID == ID_MMO);
   }
 
   bool isWinRes() const { return TypeID == ID_WinRes; }
 
   bool isDXContainer() const { return TypeID == ID_DXContainer; }
+
+  bool isMMO() const { return TypeID == ID_MMO; }
 
   Triple::ObjectFormatType getTripleObjectFormat() const {
     if (isCOFF())
@@ -173,6 +176,8 @@ public:
       return Triple::ELF;
     if (isGOFF())
       return Triple::GOFF;
+    if (isMMO())
+      return Triple::MMO;
     return Triple::UnknownObjectFormat;
   }
 

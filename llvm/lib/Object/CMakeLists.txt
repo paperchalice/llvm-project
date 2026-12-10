@@ -16,6 +16,7 @@ add_llvm_component_library(LLVMObject
   FaultMapParser.cpp
   IRObjectFile.cpp
   IRSymtab.cpp
+  MMO.cpp
   MachOObjectFile.cpp
   MachOUniversal.cpp
   Minidump.cpp

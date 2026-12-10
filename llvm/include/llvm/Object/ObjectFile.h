@@ -405,6 +405,9 @@ public:
 
   static Expected<std::unique_ptr<DXContainerObjectFile>>
   createDXContainerObjectFile(MemoryBufferRef Object);
+
+  static Expected<std::unique_ptr<ObjectFile>>
+  createMMOObjectFile(MemoryBufferRef Object);
 };
 
 /// A filtered iterator for SectionRefs that skips sections based on some given

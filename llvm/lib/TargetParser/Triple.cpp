@@ -445,6 +445,8 @@ StringRef Triple::getObjectFormatTypeName(ObjectFormatType Kind) {
     return "dxcontainer";
   case SPIRV:
     return "spirv";
+  case MMO:
+    return "mmo";
   }
   llvm_unreachable("unknown object format type");
 }
@@ -743,6 +745,7 @@ static Triple::ObjectFormatType parseFormat(StringRef EnvironmentName) {
       .EndsWith("macho", Triple::MachO)
       .EndsWith("wasm", Triple::Wasm)
       .EndsWith("spirv", Triple::SPIRV)
+      .EndsWith("mmo", Triple::MMO)
       .Default(Triple::UnknownObjectFormat);
 }
 

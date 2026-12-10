@@ -1,0 +1,30 @@
+# RUN: yaml2obj %s | llvm-mmotype -s -v - | FileCheck %s
+
+# ensure we use UTF16 when UTF16 is cheaper than UTF8
+# and in other case, we use UTF8
+
+# CHECK: 203a4040
+# CHECK: 50401020
+# CHECK: 43204a20
+# CHECK: 4ba06c49
+# CHECK: a05b57a0
+# CHECK: 6f22a05b
+# CHECK: 57a0d55c
+# CHECK: a0c79020
+
+# CHECK: CJK汉字漢字한자
+
+--- !MMO
+Preamble:
+  Version:         1
+  CreationTime:    0
+Fragments:
+Postamble:       [ 0x12345678C ]
+SymbolTable:
+  - Name:            Main
+    Serial:          1
+    Equiv:           0x12345678C
+  - Name:            CJK汉字漢字한자
+    Serial:          2
+    Equiv:           0x2000000000000008
+...
