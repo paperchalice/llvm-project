@@ -277,6 +277,12 @@ file_magic llvm::identify_magic(StringRef Magic) {
     break;
   }
 
+  case 0x98: { // MMIX object
+    if (startswith(Magic, "\x98\x09"))
+      return file_magic::mmo;
+    break;
+  }
+
   default:
     break;
   }

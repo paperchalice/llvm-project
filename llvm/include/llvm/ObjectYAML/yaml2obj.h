@@ -61,6 +61,10 @@ namespace DXContainerYAML {
 struct Object;
 } // namespace DXContainerYAML
 
+namespace MMOYAML {
+struct Object;
+}
+
 namespace yaml {
 class Input;
 struct YamlObjectFile;
@@ -87,6 +91,7 @@ LLVM_ABI bool yaml2xcoff(XCOFFYAML::Object &Doc, raw_ostream &Out,
                          ErrorHandler EH);
 LLVM_ABI bool yaml2dxcontainer(DXContainerYAML::Object &Doc, raw_ostream &Out,
                                ErrorHandler EH);
+LLVM_ABI bool yaml2mmo(MMOYAML::Object &Doc, raw_ostream &Out, ErrorHandler EH);
 
 LLVM_ABI bool convertYAML(Input &YIn, raw_ostream &Out, ErrorHandler ErrHandler,
                           unsigned DocNum = 1, uint64_t MaxSize = UINT64_MAX);

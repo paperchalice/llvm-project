@@ -95,6 +95,7 @@ public:
     IsSPIRV,
     IsWasm,
     IsXCOFF,
+    IsMMO,
     IsDXContainer
   };
 

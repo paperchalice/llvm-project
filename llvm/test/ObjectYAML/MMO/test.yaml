@@ -1,0 +1,124 @@
+# RUN: yaml2obj %s | obj2yaml | FileCheck %s
+
+--- !MMO
+Preamble:
+  Version:         1
+  CreationTime:    0
+Fragments:
+  - LOpcode:         LOC
+    Address:         0x2000000000000000
+  - Bin:             '000000000000000061620000'
+  - LOpcode:         LOC
+    Address:         0x12345678C
+  - LOpcode:         FILE
+    Number:          0
+    Name:            test.mms
+  - LOpcode:         LINE
+    Number:          7
+  - Bin:             F0000000
+  - LOpcode:         SKIP
+    Delta:           0x4000
+  - LOpcode:         LINE
+    Number:          9
+  - Bin:             8103FE0142030000
+  - LOpcode:         LINE
+    Number:          10
+  - Bin:             '00000000'
+  - LOpcode:         LOC
+    Address:         0x12345A768
+  - LOpcode:         FIXRX
+    Delta:           -0xB
+    FixJmp:          false
+  - LOpcode:         FIXR
+    Delta:           0xFF7
+  - LOpcode:         FIXO
+    Address:         0x2000000000000000
+  - LOpcode:         FILE
+    Number:          1
+    Name:            foo.mms
+  - LOpcode:         LINE
+    Number:          4
+  - Bin:             F000000A
+  - LOpcode:         SPEC
+    Type:            5
+  - Bin:             0000020000FE0000
+  - LOpcode:         LOC
+    Address:         0x200000000000000A
+  - Bin:             '00006364'
+  - LOpcode:         QUOTE
+    Value:           0x98000000
+Postamble:       [ 0x2000000000000008, 0x12345678C ]
+SymbolTable:
+  - Name:            Main
+    Serial:          1
+    Equiv:           0x12345678C
+  - !Reg
+    Name:            a
+    Serial:          2
+    Equiv:           254
+  - Name:            ABCD
+    Serial:          3
+    Equiv:           0x2000000000000008
+...
+
+
+# CHECK: --- !MMO
+# CHECK: Preamble:
+# CHECK:   Version:         1
+# CHECK:   CreationTime:    0
+# CHECK: Fragments:
+# CHECK:   - LOpcode:         LOC
+# CHECK:     Address:         0x2000000000000000
+# CHECK:   - Bin:             '000000000000000061620000'
+# CHECK:   - LOpcode:         LOC
+# CHECK:     Address:         0x12345678C
+# CHECK:   - LOpcode:         FILE
+# CHECK:     Number:          0
+# CHECK:     Name:            test.mms
+# CHECK:   - LOpcode:         LINE
+# CHECK:     Number:          7
+# CHECK:   - Bin:             F0000000
+# CHECK:   - LOpcode:         SKIP
+# CHECK:     Delta:           0x4000
+# CHECK:   - LOpcode:         LINE
+# CHECK:     Number:          9
+# CHECK:   - Bin:             8103FE0142030000
+# CHECK:   - LOpcode:         LINE
+# CHECK:     Number:          10
+# CHECK:   - Bin:             '00000000'
+# CHECK:   - LOpcode:         LOC
+# CHECK:     Address:         0x12345A768
+# CHECK:   - LOpcode:         FIXRX
+# CHECK:     Delta:           -0xB
+# CHECK:     FixJmp:          false
+# CHECK:   - LOpcode:         FIXR
+# CHECK:     Delta:           0xFF7
+# CHECK:   - LOpcode:         FIXO
+# CHECK:     Address:         0x2000000000000000
+# CHECK:   - LOpcode:         FILE
+# CHECK:     Number:          1
+# CHECK:     Name:            foo.mms
+# CHECK:   - LOpcode:         LINE
+# CHECK:     Number:          4
+# CHECK:   - Bin:             F000000A
+# CHECK:   - LOpcode:         SPEC
+# CHECK:     Type:            5
+# CHECK:   - Bin:             0000020000FE0000
+# CHECK:   - LOpcode:         LOC
+# CHECK:     Address:         0x200000000000000A
+# CHECK:   - Bin:             '00006364'
+# CHECK:   - LOpcode:         QUOTE
+# CHECK:     Value:           0x98000000
+# CHECK: Postamble:       [ 0x2000000000000008, 0x12345678C ]
+# CHECK: SymbolTable:
+# CHECK:   - Name:            Main
+# CHECK:     Serial:          1
+# CHECK:     Equiv:           0x12345678C
+# CHECK:   - !Reg
+# CHECK:     Name:            a
+# CHECK:     Serial:          2
+# CHECK:     Equiv:           254
+# CHECK:   - Name:            ABCD
+# CHECK:     Serial:          3
+# CHECK:     Equiv:           0x2000000000000008
+# CHECK: ...

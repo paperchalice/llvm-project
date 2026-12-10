@@ -51,6 +51,8 @@ bool convertYAML(yaml::Input &YIn, raw_ostream &Out, ErrorHandler ErrHandler,
       return yaml2xcoff(*Doc.Xcoff, Out, ErrHandler);
     if (Doc.DXContainer)
       return yaml2dxcontainer(*Doc.DXContainer, Out, ErrHandler);
+    if (Doc.Mmo)
+      return yaml2mmo(*Doc.Mmo, Out, ErrHandler);
 
     ErrHandler("unknown document type");
     return false;

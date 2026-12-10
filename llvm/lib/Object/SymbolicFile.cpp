@@ -49,6 +49,7 @@ bool SymbolicFile::isSymbolicFile(file_magic Type, const LLVMContext *Context) {
   case file_magic::macho_object:
   case file_magic::coff_object:
   case file_magic::dxcontainer_object:
+  case file_magic::mmo:
     return true;
   default:
     return false;
