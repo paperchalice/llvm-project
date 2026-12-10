@@ -944,6 +944,11 @@ enum {
 #include "ELFRelocs/NanoMips.def"
 };
 
+// ELF Relocation types for MMIX
+enum {
+#include "ELFRelocs/MMIX.def"
+};
+
 #undef ELF_RELOC
 
 // Section header.

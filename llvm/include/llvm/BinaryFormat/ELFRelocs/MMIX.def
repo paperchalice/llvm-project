@@ -1,0 +1,80 @@
+//===--- MMIX Nonstandard Relocation List -----------------------*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef ELF_RELOC
+#error "ELF_RELOC must be defined"
+#endif
+
+ELF_RELOC(R_MMIX_NONE, 0)
+
+/* Standard absolute relocations.  */
+ELF_RELOC(R_MMIX_8, 1)
+ELF_RELOC(R_MMIX_16, 2)
+ELF_RELOC(R_MMIX_24, 3)
+ELF_RELOC(R_MMIX_32, 4)
+ELF_RELOC(R_MMIX_64, 5)
+
+/* Standard relative relocations.  */
+ELF_RELOC(R_MMIX_PC_8, 6)
+ELF_RELOC(R_MMIX_PC_16, 7)
+ELF_RELOC(R_MMIX_PC_24, 8)
+ELF_RELOC(R_MMIX_PC_32, 9)
+ELF_RELOC(R_MMIX_PC_64, 10)
+
+/* GNU extensions for C++ vtables.  */
+ELF_RELOC(R_MMIX_GNU_VTINHERIT, 11)
+ELF_RELOC(R_MMIX_GNU_VTENTRY, 12)
+
+/* A GETA instruction.  */
+ELF_RELOC(R_MMIX_GETA, 13)
+ELF_RELOC(R_MMIX_GETA_1, 14)
+ELF_RELOC(R_MMIX_GETA_2, 15)
+ELF_RELOC(R_MMIX_GETA_3, 16)
+
+/* A conditional branch instruction.  */
+ELF_RELOC(R_MMIX_CBRANCH, 17)
+ELF_RELOC(R_MMIX_CBRANCH_J, 18)
+ELF_RELOC(R_MMIX_CBRANCH_1, 19)
+ELF_RELOC(R_MMIX_CBRANCH_2, 20)
+ELF_RELOC(R_MMIX_CBRANCH_3, 21)
+
+/* A PUSHJ instruction.  */
+ELF_RELOC(R_MMIX_PUSHJ, 22)
+ELF_RELOC(R_MMIX_PUSHJ_1, 23)
+ELF_RELOC(R_MMIX_PUSHJ_2, 24)
+ELF_RELOC(R_MMIX_PUSHJ_3, 25)
+
+/* A JMP instruction.  */
+ELF_RELOC(R_MMIX_JMP, 26)
+ELF_RELOC(R_MMIX_JMP_1, 27)
+ELF_RELOC(R_MMIX_JMP_2, 28)
+ELF_RELOC(R_MMIX_JMP_3, 29)
+
+/* A relative address such as in a GETA or a branch.  */
+ELF_RELOC(R_MMIX_ADDR19, 30)
+
+/* A relative address such as in a JMP (only).  */
+ELF_RELOC(R_MMIX_ADDR27, 31)
+
+/* A general register or a number 0..255.  */
+ELF_RELOC(R_MMIX_REG_OR_BYTE, 32)
+
+/* A general register. */
+ELF_RELOC(R_MMIX_REG, 33)
+
+/* A global register and an offset, the global register (allocated at
+   link time) contents plus the offset made equivalent to the relocation
+   expression at link time.  The relocation must point at the Y field of
+   an instruction.  */
+ELF_RELOC(R_MMIX_BASE_PLUS_OFFSET, 34)
+
+/* A LOCAL assertion.  */
+ELF_RELOC(R_MMIX_LOCAL, 35)
+
+/* A PUSHJ instruction, generating a stub if it does not reach.  */
+ELF_RELOC(R_MMIX_PUSHJ_STUBBABLE, 36)
