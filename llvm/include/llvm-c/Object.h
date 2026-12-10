@@ -56,6 +56,7 @@ typedef enum {
   LLVMBinaryTypeWasm,                 /**< Web Assembly. */
   LLVMBinaryTypeOffload,              /**< Offloading fatbinary. */
   LLVMBinaryTypeDXcontainer,          /**< DirectX Binary Container. */
+  LLVMBinaryTypeMMO,                  /**< MMIX object file. */
 
 } LLVMBinaryType;
 

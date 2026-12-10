@@ -33,6 +33,8 @@ void MappingTraits<YamlObjectFile>::mapping(IO &IO,
     if (ObjectFile.FatMachO)
       MappingTraits<MachOYAML::UniversalBinary>::mapping(IO,
                                                          *ObjectFile.FatMachO);
+    if (ObjectFile.Mmo)
+      MappingTraits<MMOYAML::Object>::mapping(IO, *ObjectFile.Mmo);
   } else {
     Input &In = (Input &)IO;
     if (IO.mapTag("!Arch")) {
@@ -74,6 +76,9 @@ void MappingTraits<YamlObjectFile>::mapping(IO &IO,
       ObjectFile.DXContainer.reset(new DXContainerYAML::Object());
       MappingTraits<DXContainerYAML::Object>::mapping(IO,
                                                       *ObjectFile.DXContainer);
+    } else if (IO.mapTag("!MMO")) {
+      ObjectFile.Mmo.reset(new MMOYAML::Object());
+      MappingTraits<MMOYAML::Object>::mapping(IO, *ObjectFile.Mmo);
     } else if (const Node *N = In.getCurrentNode()) {
       if (N->getRawTag().empty())
         IO.setError("YAML Object File missing document type tag!");

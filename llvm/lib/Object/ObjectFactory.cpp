@@ -60,6 +60,7 @@ Expected<std::unique_ptr<Binary>> object::createBinary(MemoryBufferRef Buffer,
   case file_magic::xcoff_object_64:
   case file_magic::wasm_object:
   case file_magic::dxcontainer_object:
+  case file_magic::mmo:
     return ObjectFile::createSymbolicFile(Buffer, Type, Context, InitContent);
   case file_magic::macho_universal_binary:
     return MachOUniversalBinary::create(Buffer);
@@ -167,6 +168,8 @@ ObjectFile::createObjectFile(MemoryBufferRef Object, file_magic Type,
     return createDXContainerObjectFile(Object);
   case file_magic::goff_object:
     return createGOFFObjectFile(Object);
+  case file_magic::mmo:
+    return createMMOObjectFile(Object);
   }
   llvm_unreachable("Unexpected Object File Type");
 }
@@ -224,6 +227,7 @@ SymbolicFile::createSymbolicFile(MemoryBufferRef Object, file_magic Type,
   case file_magic::xcoff_object_64:
   case file_magic::wasm_object:
   case file_magic::dxcontainer_object:
+  case file_magic::mmo:
     return ObjectFile::createObjectFile(Object, Type, InitContent);
   case file_magic::coff_import_library:
     return std::unique_ptr<SymbolicFile>(new COFFImportFile(Object));

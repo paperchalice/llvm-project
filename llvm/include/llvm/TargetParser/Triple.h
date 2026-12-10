@@ -432,6 +432,7 @@ public:
     SPIRV,
     Wasm,
     XCOFF,
+    MMO,
   };
 
 private:

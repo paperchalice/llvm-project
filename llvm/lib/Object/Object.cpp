@@ -126,6 +126,8 @@ LLVMBinaryType LLVMBinaryGetType(LLVMBinaryRef BR) {
         return LLVMBinaryTypeWasm;
       case ID_DXContainer:
         return LLVMBinaryTypeDXcontainer;
+      case ID_MMO:
+        return LLVMBinaryTypeMMO;
       case ID_StartObjects:
       case ID_EndObjects:
         llvm_unreachable("Marker types are not valid binary kinds!");

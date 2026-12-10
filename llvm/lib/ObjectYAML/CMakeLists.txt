@@ -17,6 +17,8 @@ add_llvm_component_library(LLVMObjectYAML
   ELFYAML.cpp
   GOFFEmitter.cpp
   GOFFYAML.cpp
+  MMOEmitter.cpp
+  MMOYAML.cpp
   MachOEmitter.cpp
   MachOYAML.cpp
   ObjectYAML.cpp

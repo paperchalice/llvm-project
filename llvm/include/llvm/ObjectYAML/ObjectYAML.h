@@ -14,6 +14,7 @@
 #include "llvm/ObjectYAML/DXContainerYAML.h"
 #include "llvm/ObjectYAML/ELFYAML.h"
 #include "llvm/ObjectYAML/GOFFYAML.h"
+#include "llvm/ObjectYAML/MMOYAML.h"
 #include "llvm/ObjectYAML/MachOYAML.h"
 #include "llvm/ObjectYAML/MinidumpYAML.h"
 #include "llvm/ObjectYAML/OffloadYAML.h"
@@ -39,6 +40,7 @@ struct YamlObjectFile {
   std::unique_ptr<WasmYAML::Object> Wasm;
   std::unique_ptr<XCOFFYAML::Object> Xcoff;
   std::unique_ptr<DXContainerYAML::Object> DXContainer;
+  std::unique_ptr<MMOYAML::Object> Mmo;
 };
 
 template <> struct MappingTraits<YamlObjectFile> {
