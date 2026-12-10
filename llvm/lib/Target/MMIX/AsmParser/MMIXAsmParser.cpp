@@ -171,7 +171,10 @@ bool MMIXAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
     // Any time we get here, there's nothing fancy to
     // do. Just get the
     // operand SMLoc and display the diagnostic.
-    SMLoc ErrorLoc = ((MMIXOperand &)*Operands[ErrorInfo]).getStartLoc();
+    SMLoc ErrorLoc =
+        ErrorInfo < Operands.size()
+            ? static_cast<MMIXOperand &>(*Operands[ErrorInfo]).getStartLoc()
+            : SMLoc();
     if (ErrorLoc == SMLoc())
       ErrorLoc = IDLoc;
     return Error(ErrorLoc, "invalid operand");

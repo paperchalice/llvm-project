@@ -583,6 +583,7 @@ let isAsmParserOnly = true in {
 def : Inst_X_YZ<0xFD, (outs), (ins u8imm:$X, u16imm:$YZ), "SWYM">;
 def : Inst_XYZ<0xFD, (outs), (ins u24imm:$XYZ), "SWYM">;
 }
+def : InstAlias<"SWYM", (SWYM 0, 0, 0)>;
 def : InstAlias<"NOP", (SWYM 0, 0, 0), 0>;
 
 class GetInst<bit isIdiosyncratic = false>
