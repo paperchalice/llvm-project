@@ -41,28 +41,49 @@ MMIXAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
   return Infos[Kind - FirstTargetFixupKind];
 }
 
-void MMIXAsmBackend::applyFixup(const MCFragment &, const MCFixup &Fixup,
+void MMIXAsmBackend::applyFixup(const MCFragment &F, const MCFixup &Fixup,
                                 const MCValue &Target, uint8_t *Data,
                                 uint64_t UValue, bool IsResolved) {
+  if (!IsResolved)
+    maybeAddReloc(F, Fixup, Target, UValue, /*IsResolved=*/false);
+
+  using namespace support::endian;
+  int64_t Value = (int64_t)UValue / 4;
   switch (Fixup.getKind()) {
     case MMIX::fixup_MMIX_base_addr: {
       // TODO: query global registers from symbol table
     }
-  default: {
-    std::int64_t Value = UValue;
-    Value /= 4;
-    bool IsJmp = Fixup.getKind() == MMIX::fixup_MMIX_jmp;
-    Data[0] |= Value < 0;
-    Value = std::abs(Value);
-
-    if (IsJmp) {
+    case MMIX::fixup_MMIX_jmp:
+    case MMIX::fixup_MMIX_resolved_jmp: {
+      Data[0] |= Value < 0;
+      Value = std::abs(Value);
       Value |= Data[0] << 24;
-      support::endian::write<uint32_t>(Data, Value, endianness::big);
-    } else {
-      support::endian::write<uint16_t>(Data + 2, Value, endianness::big);
+      write32be(Data, Value);
+
+      if (STI.hasFeature(MMIX::FeatureRelax)) {
+        auto NewFixup =
+            MCFixup::create(/*Offset=*/0, Fixup.getValue(),
+                            MMIX::fixup_MMIX_resolved_jmp, /*PCRel=*/true);
+        maybeAddReloc(F, NewFixup, Target, UValue, false);
+      }
+      break;
     }
-  }
-  }
+    case MMIX::fixup_MMIX_b: {
+      Data[0] |= Value < 0;
+      Value = std::abs(Value);
+      write16be(Data + 2, Value);
+
+      if (STI.hasFeature(MMIX::FeatureRelax)) {
+        auto NewFixup =
+            MCFixup::create(/*Offset=*/0, Fixup.getValue(),
+                            MMIX::fixup_MMIX_resolved_b, /*PCRel=*/true);
+        maybeAddReloc(F, NewFixup, Target, UValue, false);
+      }
+      break;
+    }
+    default:
+      break;
+    }
 }
 
 bool MMIXAsmBackend::writeNopData(raw_ostream &OS, uint64_t Count,

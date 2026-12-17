@@ -7,6 +7,8 @@
 //===----------------------------------------------------------------------===//
 
 #include "MMIXObjectWriter.h"
+#include "MMIXFixupKinds.h"
+
 #include "llvm/BinaryFormat/COFF.h"
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/BinaryFormat/MachO.h"
@@ -26,7 +28,29 @@ MMIXELFObjectWriter::MMIXELFObjectWriter(uint8_t OSABI)
 unsigned MMIXELFObjectWriter::getRelocType(const MCFixup &Fixup,
                                            const MCValue &Target,
                                            bool IsPCRel) const {
-  return 0;
+  switch (Fixup.getKind()) {
+  case FK_NONE:
+    return ELF::R_MMIX_NONE;
+  case FK_Data_1:
+    return ELF::R_MMIX_8;
+  case FK_Data_2:
+    return ELF::R_MMIX_16;
+  case FK_Data_4:
+    return ELF::R_MMIX_32;
+  case FK_Data_8:
+    return ELF::R_MMIX_64;
+  case MMIX::fixup_MMIX_jmp:
+    return ELF::R_MMIX_JMP;
+  case MMIX::fixup_MMIX_resolved_jmp:
+    return ELF::R_MMIX_ADDR27;
+  case MMIX::fixup_MMIX_base_addr:
+    return ELF::R_MMIX_REG;
+  default:
+    break;
+  }
+
+  reportError(Fixup.getLoc(), "unsupported relocation type");
+  return ELF::R_MMIX_NONE;
 }
 
 std::unique_ptr<MCObjectTargetWriter>

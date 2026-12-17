@@ -12,6 +12,14 @@
 include "llvm/Target/Target.td"
 
 //===----------------------------------------------------------------------===//
+// MMIX subtarget features and instruction predicates.
+//===----------------------------------------------------------------------===//
+
+def FeatureRelax
+    : SubtargetFeature<"relax", "HasLinkerRelax", "false",
+                       "Enable Linker relaxation">;
+
+//===----------------------------------------------------------------------===//
 // Registers, calling conventions.
 //===----------------------------------------------------------------------===//
 include "MMIXRegisterInfo.td"

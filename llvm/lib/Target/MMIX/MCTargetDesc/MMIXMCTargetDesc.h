@@ -23,6 +23,9 @@
 #define GET_INSTRINFO_MC_HELPER_DECLS
 #include "MMIXGenInstrInfo.inc"
 
+#define GET_SUBTARGETINFO_ENUM
+#include "MMIXGenSubtargetInfo.inc"
+
 namespace llvm::MMIX {
 
 enum InstFlags {

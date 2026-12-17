@@ -41,14 +41,10 @@ MMIXMCCodeEmitter::getMachineOpValue(const MCInst &MI, const MCOperand &MO,
                                      SmallVectorImpl<MCFixup> &Fixups,
                                      const MCSubtargetInfo &STI) const {
   if (MO.isExpr()) {
-    int FixupKind = MCFixup::getDataKindForSize(2);
+    int FixupKind = MMIX::fixup_MMIX_b;
     bool PCRel = true;
-    if (MI.getOpcode() == MMIX::JMP) {
+    if (MI.getOpcode() == MMIX::JMP)
       FixupKind = MMIX::fixup_MMIX_jmp;
-    } else if (MI.getFlags() & MMIX::IF_UseBaseAddr) {
-      FixupKind = MMIX::fixup_MMIX_base_addr;
-      PCRel = false;
-    }
     Fixups.push_back(
         MCFixup::create(/*Offset=*/0, MO.getExpr(), FixupKind, PCRel));
     return 0;
@@ -56,6 +52,10 @@ MMIXMCCodeEmitter::getMachineOpValue(const MCInst &MI, const MCOperand &MO,
   if (MO.isImm())
     return MO.getImm();
   if (MO.isReg()) {
+    if (MO.getReg() == MMIX::rBase) {
+      Fixups.push_back(
+          MCFixup::create(/*Offset=*/8, nullptr, MMIX::fixup_MMIX_base_addr));
+    }
     return Ctx.getRegisterInfo()->getEncodingValue(MO.getReg());
   }
 
