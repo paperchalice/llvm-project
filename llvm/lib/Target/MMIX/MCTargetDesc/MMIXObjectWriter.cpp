@@ -40,8 +40,6 @@ unsigned MMIXELFObjectWriter::getRelocType(const MCFixup &Fixup,
   case FK_Data_8:
     return ELF::R_MMIX_64;
   case MMIX::fixup_MMIX_jmp:
-    return ELF::R_MMIX_JMP;
-  case MMIX::fixup_MMIX_resolved_jmp:
     return ELF::R_MMIX_ADDR27;
   case MMIX::fixup_MMIX_base_addr:
     return ELF::R_MMIX_REG;
