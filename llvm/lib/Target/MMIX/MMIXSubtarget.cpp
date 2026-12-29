@@ -11,6 +11,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "MMIXSubtarget.h"
+#include "MCTargetDesc/MMIXMCTargetDesc.h"
 #include "MMIXTargetMachine.h"
 
 #include "llvm/Option/LibraryOptions.h"

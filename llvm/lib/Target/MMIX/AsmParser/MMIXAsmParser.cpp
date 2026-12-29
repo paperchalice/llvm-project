@@ -131,17 +131,27 @@ void MMIXAsmParser::Initialize(MCAsmParser &Parser) {
     Symbol->setRedefinable(true);
   }
 
-  static const StringMap<StringRef> AliasMap = {
-      {".short", ".WYDE"},
-      {".int", ".TETRA"},
+  static const std::pair<StringRef, StringRef> Aliases[] = {
+      {".BYTE", ".byte"}, {".WYDE", ".short"}, {".TETRA", ".int"},
+      {".OCTA", ".quad"},
   };
-  for (const auto &AliasKV : AliasMap) {
-    StringRef Alias = AliasKV.getKey();
-    StringRef Directive = AliasKV.getValue();
+  for (auto [Directive, Alias] : Aliases)
     Parser.addAliasForDirective(Directive, Alias);
-    Parser.addAliasForDirective(Directive.lower(), Alias);
+
+  // define macros match mmixal, just forward to
+  // llvm-mc counterpart
+  static constexpr std::pair<StringRef, StringRef> Macros[] = {
+      {"BYTE", ".byte \\values\n"}, {"WYDE", ".short \\values\n"},
+      {"TETRA", ".int \\values\n"}, {"OCTA", ".octa \\values\n"},
+  };
+  MCAsmMacroParameter ValParam;
+  ValParam.Name = "values";
+  ValParam.Vararg = true;
+  MCAsmMacroParameters Parameters = {ValParam};
+  for (auto [MName, MBody] : Macros) {
+    MCAsmMacro Macro(MName, MBody, Parameters);
+    getContext().defineMacro(MName, std::move(Macro));
   }
-  Parser.addAliasForDirective(".LOC", ".org");
 }
 
 bool MMIXAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
