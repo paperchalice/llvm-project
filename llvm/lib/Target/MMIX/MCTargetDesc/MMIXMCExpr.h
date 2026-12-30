@@ -22,16 +22,33 @@ class MMIXMCExpr : public MCTargetExpr {
   using FracDivType = std::tuple<const MCExpr *, const MCExpr *>;
 
 public:
-  static const MMIXMCExpr *createRegExpr(const MCExpr *Expr, MCContext &Ctx);
-  static const MMIXMCExpr *createRegExpr(uint8_t RegNo, MCContext &Ctx) {
-    return createRegExpr(MCConstantExpr::create(RegNo, Ctx), Ctx);
-  }
-  static const MMIXMCExpr *createFracDivExpr(const MCExpr *LHS,
-                                             const MCExpr *RHS, MCContext &Ctx);
+  enum MMIXMCExprKind {
+    FracDiv,
+    Reg,
+  };
 
-  bool isRegExpr() const;
-  bool isFracDiv() const;
-  MCRegister getMCReg() const;
+  MMIXMCExprKind getExprKind() const { return ExprKind; }
+
+  static bool classof(const MCExpr *E);
+
+  static bool isResultRegExpr(const MCExpr *E);
+
+protected:
+  MMIXMCExpr(MMIXMCExprKind EK) : ExprKind(EK) {}
+
+private:
+  MMIXMCExprKind ExprKind;
+
+private:
+  void anchor() override;
+};
+
+// expression with form $(...), for mmixal
+// style asm parser
+class MMIXMCRegExpr : public MMIXMCExpr {
+public:
+  static const MMIXMCRegExpr *create(const MCExpr *E, MCContext &Ctx);
+  static bool classof(const MCExpr *E);
 
 public:
   void printImpl(raw_ostream &OS, const MCAsmInfo *MAI) const override;
@@ -40,10 +57,33 @@ public:
   void visitUsedExpr(MCStreamer &Streamer) const override;
   MCFragment *findAssociatedFragment() const override;
 
-  static bool classof(const MCExpr *E);
+private:
+  MMIXMCRegExpr(const MCExpr *E) : MMIXMCExpr(MMIXMCExprKind::Reg), Expr(E) {}
 
 private:
-  std::variant<const MCExpr *, FracDivType> Content;
+  const MCExpr *Expr;
+};
+
+// mmixal '//' operator
+class MMIXMCFracDivExpr : public MMIXMCExpr {
+public:
+  static const MMIXMCFracDivExpr *create(const MCExpr *LHS, const MCExpr *RHS,
+                                         MCContext &Ctx);
+  static bool classof(const MCExpr *E);
+
+public:
+  void printImpl(raw_ostream &OS, const MCAsmInfo *MAI) const override;
+  bool evaluateAsRelocatableImpl(MCValue &Res,
+                                 const MCAssembler *Asm) const override;
+  void visitUsedExpr(MCStreamer &Streamer) const override;
+  MCFragment *findAssociatedFragment() const override;
+
+private:
+  MMIXMCFracDivExpr(const MCExpr *LHS, const MCExpr *RHS)
+      : MMIXMCExpr(MMIXMCExprKind::FracDiv), LHS(LHS), RHS(RHS) {}
+
+private:
+  const MCExpr *LHS, *RHS;
 };
 
 } // namespace llvm

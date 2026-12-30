@@ -74,14 +74,10 @@ private:
   ParseStatus parseIS(SMLoc Loc);
   ParseStatus parseLOCAL(SMLoc Loc);
 
-  void assignIndex(MCSymbol &Symbol);
-
   int CurGReg = 254;
   std::vector<const MCExpr *> GRegVals;
+  DenseSet<const MCSymbol *> GRegSymbols;
   DenseSet<MCRegister> LocalRegsNeedCheck;
-
-  uint32_t SerialCount = 2;
-  uint32_t genSerialCount() { return SerialCount++; }
 
   MMIXTargetStreamer &getTargetStreamer() {
     return *static_cast<MMIXTargetStreamer *>(

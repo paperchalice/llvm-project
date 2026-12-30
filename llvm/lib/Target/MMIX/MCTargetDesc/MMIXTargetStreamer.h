@@ -24,6 +24,7 @@ public:
   void setPrefix(StringRef NewPrefix) { Prefix = NewPrefix; }
   void emitGREG(const MCExpr &Expr, StringRef Name) {
     GlobalRegs.push_back(&Expr);
+    GlobalRegNames.push_back(Name);
     emitGREG(Name);
   }
   virtual void emitGREG(StringRef Name);
@@ -32,6 +33,8 @@ public:
     emitPREFIX();
   }
   virtual void emitPREFIX() {}
+
+  void finish() override;
 
   bool isOSBinFormatELF();
 
@@ -42,6 +45,7 @@ protected:
 protected:
   std::string Prefix;
   std::vector<const MCExpr *> GlobalRegs;
+  std::vector<StringRef> GlobalRegNames;
 };
 
 class MMIXTargetAsmStreamer : public MMIXTargetStreamer {

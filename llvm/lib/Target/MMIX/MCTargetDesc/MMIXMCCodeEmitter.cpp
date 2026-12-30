@@ -41,10 +41,38 @@ MMIXMCCodeEmitter::getMachineOpValue(const MCInst &MI, const MCOperand &MO,
                                      SmallVectorImpl<MCFixup> &Fixups,
                                      const MCSubtargetInfo &STI) const {
   if (MO.isExpr()) {
-    int FixupKind = MMIX::fixup_MMIX_b;
-    bool PCRel = true;
-    if (MI.getOpcode() == MMIX::JMP)
+    int FixupKind = 0;
+    switch (MI.getOpcode()) {
+    case MMIX::JMP:
       FixupKind = MMIX::fixup_MMIX_jmp;
+      break;
+    case MMIX::BN:
+    case MMIX::BZ:
+    case MMIX::BP:
+    case MMIX::BOD:
+    case MMIX::BNN:
+    case MMIX::BNZ:
+    case MMIX::BNP:
+    case MMIX::BEV:
+    case MMIX::PBN:
+    case MMIX::PBZ:
+    case MMIX::PBP:
+    case MMIX::PBOD:
+    case MMIX::PBNN:
+    case MMIX::PBNZ:
+    case MMIX::PBNP:
+    case MMIX::PBEV:
+      FixupKind = MMIX::fixup_MMIX_b;
+      break;
+    case MMIX::PUSHJ:
+      FixupKind = MMIX::fixup_MMIX_pushj;
+      break;
+    default:
+      llvm_unreachable("unsupported instruction for fixup!");
+      break;
+    }
+
+    bool PCRel = true;
     Fixups.push_back(
         MCFixup::create(/*Offset=*/0, MO.getExpr(), FixupKind, PCRel));
     return 0;

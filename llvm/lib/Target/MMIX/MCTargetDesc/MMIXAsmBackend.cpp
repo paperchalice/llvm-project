@@ -35,40 +35,69 @@ MMIXAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
   // Name                           Offset (bits) Size (bits)     Flags
   const static std::array<MCFixupKindInfo, MMIX::NumTargetFixupKinds> Infos = {
       MCFixupKindInfo{"fixup_MMIX_jmp", 0, 32, 0},
+      MCFixupKindInfo{"fixup_MMIX_jmp_relaxed", 0, 32, 0},
+      MCFixupKindInfo{"fixup_MMIX_b", 0, 32, 0},
+      MCFixupKindInfo{"fixup_MMIX_b_relaxed", 0, 32, 0},
+      MCFixupKindInfo{"fixup_MMIX_pushj", 0, 32, 0},
+      MCFixupKindInfo{"fixup_MMIX_pushj_relaxed", 0, 32, 0},
       MCFixupKindInfo{"fixup_MMIX_base_address", 0, 32, 0}};
   assert(unsigned(Kind - FirstTargetFixupKind) < MMIX::NumTargetFixupKinds &&
          "Invalid kind!");
   return Infos[Kind - FirstTargetFixupKind];
 }
 
+static MCFixupKind getRelaxedFixupKind(const MCFixup &Fixup) {
+  MCFixupKind Kind = Fixup.getKind();
+  switch (Kind) {
+  case MMIX::fixup_MMIX_jmp:
+    return MMIX::fixup_MMIX_jmp_relaxed;
+  case MMIX::fixup_MMIX_b:
+    return MMIX::fixup_MMIX_b_relaxed;
+  case MMIX::fixup_MMIX_pushj:
+    return MMIX::fixup_MMIX_pushj_relaxed;
+  default:
+    return Kind;
+  }
+}
+
 void MMIXAsmBackend::applyFixup(const MCFragment &F, const MCFixup &Fixup,
                                 const MCValue &Target, uint8_t *Data,
                                 uint64_t UValue, bool IsResolved) {
-  maybeAddReloc(F, Fixup, Target, UValue, IsResolved);
+  // if fixup is resolved but user requires linker relaxation, we still
+  // emit an relocation
+  if (IsResolved && getSubtargetInfo(F)->hasFeature(MMIX::FeatureRelax)) {
+    MCFixup RelaxedFixup =
+        MCFixup::create(Fixup.getOffset(), Fixup.getValue(),
+                        getRelaxedFixupKind(Fixup), Fixup.isPCRel());
+    // NOTE: GNU as mmix port still encode fixed value into the instruction,
+    // but in llvm, we skip this part and let UValue become 0
+    maybeAddReloc(F, RelaxedFixup, Target, UValue,
+                  /*IsResolved=*/false);
+  } else {
+    maybeAddReloc(F, Fixup, Target, UValue, IsResolved);
+  }
 
   using namespace support::endian;
-  int64_t Value = (int64_t)UValue / 4;
+  int64_t Value = UValue;
+  int32_t Offset = Value / 4;
   switch (Fixup.getKind()) {
     case MMIX::fixup_MMIX_base_addr: {
       // TODO: query global registers from symbol table
     }
     case MMIX::fixup_MMIX_jmp: {
       if (IsResolved) {
-        Data[0] |= Value < 0;
-        Value = std::abs(Value);
-        Value |= Data[0] << 24;
-        write32be(Data, Value);
+        constexpr uint32_t Mask = maskTrailingOnes<uint32_t>(25);
+        write32be(Data, read32be(Data) | (Offset & Mask));
         break;
       }
       break;
     }
     case MMIX::fixup_MMIX_b: {
       if (IsResolved) {
-        Data[0] |= Value < 0;
-        Value = std::abs(Value);
-        write16be(Data + 2, Value);
+        constexpr uint32_t Mask = maskTrailingOnes<uint32_t>(16) | (1UL << 24);
+        write32be(Data, read32be(Data) | (Offset & Mask));
+        break;
       }
-
       break;
     }
     default:

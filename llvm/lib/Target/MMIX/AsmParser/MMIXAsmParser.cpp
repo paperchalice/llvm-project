@@ -303,13 +303,12 @@ ParseStatus MMIXAsmParser::parseRelAddr(OperandVector &Operands) {
 }
 
 // MMIX has following extra primaryexpr:
-// primaryexpr ::= $ primaryexpr | & symbolrefexpr
+// primaryexpr ::= $ primaryexpr
 bool MMIXAsmParser::parsePrimaryExpr(const MCExpr *&Res, SMLoc &EndLoc) {
   AsmToken::TokenKind FirstTokenKind = getLexer().getKind();
   AsmLexer &Lexer = getLexer();
   MCStreamer &Out = getStreamer();
   MCContext &Ctx = getContext();
-  MCAsmParser &Parser = getParser();
   switch (FirstTokenKind) {
   case AsmToken::At: { // MMIXAL uses @ as PC
     MCSymbol *Sym = Ctx.createTempSymbol();
@@ -319,32 +318,24 @@ bool MMIXAsmParser::parsePrimaryExpr(const MCExpr *&Res, SMLoc &EndLoc) {
     Lex(); // Eat identifier.
     return false;
   }
-  case AsmToken::Amp: {
-    Lex(); // Eat &.
-    const MCExpr *Expr;
-    SMLoc SerialEndLoc;
-    SMLoc CurLoc = Lexer.getLoc();
-    Parser.parsePrimaryExpr(Expr, SerialEndLoc);
-    const auto *Ref = dyn_cast<MCSymbolRefExpr>(Expr);
-    if (!Ref)
-      return Error(CurLoc, "expect a symbol ref");
-    const MCSymbol &Symbol = Ref->getSymbol();
-    Res = MCConstantExpr::create(Symbol.getIndex(), Ctx);
-    return false;
-  }
   default:
     break;
   }
 
-  bool Result = MCTargetAsmParser::parsePrimaryExpr(Res, EndLoc);
-  if (!Result) {
-    if (const auto *Ref = dyn_cast<MCSymbolRefExpr>(Res))
-      assignIndex(*getContext().getOrCreateSymbol(Ref->getSymbol().getName()));
+  bool ParseResult = MCTargetAsmParser::parsePrimaryExpr(Res, EndLoc);
+  if (ParseResult)
+    return true;
+  if (const auto *SymRef = dyn_cast<MCSymbolRefExpr>(Res)) {
+    if (GRegSymbols.contains(&SymRef->getSymbol()))
+      Res = MMIXMCRegExpr::create(SymRef, getContext());
   }
-  return Result;
+  return false;
 }
 
-void MMIXAsmParser::onLabelParsed(MCSymbol *Symbol) { assignIndex(*Symbol); }
+void MMIXAsmParser::onLabelParsed(MCSymbol *Symbol) {
+  if (Symbol->getName() == "Main")
+    getStreamer().emitSymbolAttribute(Symbol, MCSymbolAttr::MCSA_Global);
+}
 
 ParseStatus MMIXAsmParser::parseDirective(AsmToken DirectiveID) {
   StringRef IDVal = DirectiveID.getIdentifier();
@@ -378,13 +369,10 @@ ParseStatus MMIXAsmParser::parseGREG(SMLoc Loc) {
     bool Result = Parser.parseIdentifier(Name);
     if (Result)
       return Error(Lexer.getLoc(), "expect identifier or quoted identifier");
-    MCContext &Ctx = getContext();
-    MCSymbol *Symbol = Ctx.getOrCreateSymbol(Name);
-    Symbol->setVariableValue(MMIXMCExpr::createRegExpr(
-        MCConstantExpr::create(254 - GRegVals.size(), Ctx), Ctx));
   }
   GRegVals.push_back(Expr);
   getTargetStreamer().emitGREG(*Expr, Name);
+  GRegSymbols.insert(getContext().getOrCreateSymbol(Name));
   return parseEOL();
 }
 
@@ -457,14 +445,6 @@ ParseStatus MMIXAsmParser::parseLOCAL(SMLoc Loc) {
   AsmLexer &Lexer = getLexer();
   Error(Lexer.getLoc(), "expect register expression");
   return ParseStatus::Failure;
-}
-
-void MMIXAsmParser::assignIndex(MCSymbol &Symbol) {
-  StringRef Name = Symbol.getName();
-  if (Symbol.getIndex() != 0 || Symbol.isTemporary() || Name.empty())
-    return;
-  uint32_t Index = Name == "Main" ? 1 : genSerialCount();
-  Symbol.setIndex(Index);
 }
 
 static MCTargetAsmParser *createMMIXAsmParser(const MCSubtargetInfo &STI,

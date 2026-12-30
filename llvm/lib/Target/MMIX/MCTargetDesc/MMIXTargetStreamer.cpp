@@ -25,24 +25,29 @@ bool MMIXTargetStreamer::isOSBinFormatELF() {
   return getContext().getSubtargetInfo()->getTargetTriple().isOSBinFormatELF();
 }
 
-void MMIXTargetStreamer::emitGREG(StringRef Name) {
-  MCContext &Ctx = getContext();
-  int64_t LastGReg = getLastGlobalReg();
-  const MCExpr &Expr = *GlobalRegs[254 - LastGReg];
-  bool HasName = !Name.empty();
+void MMIXTargetStreamer::finish() {
+  // emit global registers
   MCStreamer &Streamer = getStreamer();
-  Streamer.emitRawComment(" allocate GREG $" + std::to_string(LastGReg));
-  // TODO: implement register alias
-  [[maybe_unused]] MCSymbol *Symbol =
-      HasName ? Ctx.getOrCreateSymbol(Name) : Ctx.createTempSymbol();
-  Streamer.pushSection();
+  MCContext &Ctx = getContext();
   if (isOSBinFormatELF()) {
     MCSection *RegContents = Ctx.getELFSection(
         ".MMIX.reg_contents", ELF::SHT_PROGBITS, ELF::SHF_WRITE);
     Streamer.switchSection(RegContents);
+    for (const auto [Name, Expr] :
+         llvm::reverse(llvm::zip(GlobalRegNames, GlobalRegs))) {
+      if (!Name.empty()) {
+        MCSymbol *Symbol = Ctx.getOrCreateSymbol(Name);
+        Streamer.emitLabel(Symbol);
+      }
+      Streamer.emitValue(Expr, 8);
+    }
   }
-  Streamer.emitValue(&Expr, sizeof(uint64_t));
-  Streamer.popSection();
+}
+
+void MMIXTargetStreamer::emitGREG(StringRef Name) {
+  int64_t LastGReg = getLastGlobalReg();
+  MCStreamer &Streamer = getStreamer();
+  Streamer.emitRawComment(" allocate GREG $" + std::to_string(LastGReg));
 }
 
 void MMIXTargetAsmStreamer::emitPREFIX() {

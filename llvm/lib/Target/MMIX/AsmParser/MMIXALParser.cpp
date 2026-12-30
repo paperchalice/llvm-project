@@ -177,7 +177,7 @@ bool ALParser::parseBinOpRHS(unsigned Precedence, const MCExpr *&Res,
       Res = MCBinaryExpr::create((MCBinaryExpr::Opcode)Kind, Res, RHS,
                                  getContext(), StartLoc);
     else
-      Res = MMIXMCExpr::createFracDivExpr(Res, RHS, getContext());
+      Res = MMIXMCFracDivExpr::create(Res, RHS, getContext());
   }
   return false;
 }
@@ -237,7 +237,7 @@ bool ALParser::parsePrimaryExpr(const MCExpr *&Res, SMLoc &EndLoc,
     int64_t RegNo;
     if (!Res->evaluateAsAbsolute(RegNo))
       return true;
-    Res = MMIXMCExpr::createRegExpr(RegNo, Ctx);
+    Res = MMIXMCRegExpr::create(MCConstantExpr::create(RegNo, Ctx), Ctx);
     return false;
   }
 
